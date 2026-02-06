@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отряд Шиногенкай/Мрак</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --black: #000000;
+            --dark: #0a0a0a;
+            --gray: #1a1a1a;
+            --light-gray: #2a2a2a;
+            --white: #ffffff;
+            --light: #f0f0f0;
+            --accent: #6a0dad;
+            --gold: #9370db;
+            --success: #00ff00;
+            --blood-red: #4b0082;
+            --dark-purple: #191970;
+            --deep-blue: #000080;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 10, 10, 0.8);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #666666, #999999);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, #999999, #cccccc);
+        }
+
+        /* WebGL Canvas */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            display: block;
+        }
+
+        /* НОВЫЙ ФОН */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('https://i.pinimg.com/originals/e8/03/c0/e803c0846a2a682c2095f8fbd1d6c349.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--white);
+            min-height: 100vh;
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Затемнение фона для лучшей читаемости */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* НОВАЯ НАВИГАЦИЯ - Боковая панель */
+        .dark-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 80px;
+            height: 100vh;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .dark-sidebar:hover {
+            width: 250px;
+            box-shadow: 10px 0 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #333333, #666666);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            margin-bottom: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-logo::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            animation: shine 6s infinite linear;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            padding: 0 15px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            color: var(--light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .nav-item:hover::before {
+            left: 100%;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            color: #ffffff;
+        }
+
+        .nav-text {
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        .dark-sidebar:hover .nav-text {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Главный контент с отступом под боковую панель */
+        .main-content {
+            margin-left: 80px;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+        }
+
+        .dark-sidebar:hover ~ .main-content {
+            margin-left: 250px;
+        }
+
+        /* Секции */
+        .section {
+            display: none;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(30deg); }
+        }
+
+        /* Герой секция */
+        .hero {
+            text-align: center;
+            padding: 100px 0 80px;
+            position: relative;
+        }
+        
+        .hero h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ffffff, #cccccc, #999999);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .hero h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+            border-radius: 50%;
+        }
+        
+        .hero p {
+            font-size: 1.3em;
+            color: var(--light);
+            max-width: 700px;
+            margin: 0 auto 40px;
+            position: relative;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Сетка функций */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 80px 0;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px 30px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .feature-card:hover::before {
+            left: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-15px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #333333, #666666, #444444);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 2em;
+            animation: pulse 3s infinite;
+            border: 2px solid #999999;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-icon::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            animation: shine 5s infinite linear;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.1); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+        
+        .feature-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .feature-card p {
+            color: var(--light);
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+        
+        .feature-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .feature-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .feature-button:hover::before {
+            left: 100%;
+        }
+        
+        .feature-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Заголовки секций */
+        .section-title {
+            font-size: 2.5em;
+            margin-bottom: 50px;
+            text-align: center;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+            border-radius: 50%;
+        }
+        
+        /* Сетка команды */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .member-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px 25px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .member-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .member-card:hover::before {
+            left: 100%;
+        }
+        
+        .member-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #333333, #666666, #444444);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2em;
+            border: 2px solid #999999;
+            animation: pulse 3s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .member-avatar::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            animation: shine 5s infinite linear;
+        }
+        
+        .member-rank {
+            color: #cccccc;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .member-name {
+            font-size: 1.4em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .member-role {
+            color: var(--light);
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+        
+        .member-card.vacant {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+        }
+        
+        .member-card.vacant .member-avatar {
+            background: linear-gradient(45deg, #222222, #444444);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .member-card.vacant .member-name {
+            color: #999999;
+            -webkit-text-fill-color: #999999;
+            background: none;
+        }
+
+        /* Правила */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+        
+        .rule-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 35px 30px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .rule-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .rule-card:hover::before {
+            left: 100%;
+        }
+        
+        .rule-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .rule-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, #333333, #666666, #444444);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            animation: pulse 3s infinite;
+            border: 2px solid #999999;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rule-icon::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            animation: shine 5s infinite linear;
+        }
+        
+        .rule-title {
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .rule-list {
+            list-style: none;
+            color: var(--light);
+        }
+        
+        .rule-list li {
+            margin-bottom: 12px;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.5;
+        }
+        
+        .rule-list li:before {
+            content: '•';
+            position: absolute;
+            left: 10px;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        /* Футер */
+        .footer {
+            text-align: center;
+            margin-top: 80px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            position: relative;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+        }
+
+        /* Server Info */
+        .server-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: monospace;
+            font-size: 1.1em;
+            margin-top: 20px;
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .server-info:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .server-info.copied {
+            background: rgba(0, 255, 0, 0.1);
+            border-color: rgba(0, 255, 0, 0.3);
+        }
+
+        .server-info.copied::after {
+            content: '✓ Скопировано!';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 128, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            animation: fadeOut 2s ease-in-out forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Категории команды */
+        .team-category {
+            margin-bottom: 60px;
+        }
+        
+        .category-title {
+            font-size: 2.2em;
+            margin-bottom: 40px;
+            text-align: center;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+        
+        .category-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .page-header h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            display: inline-block;
+        }
+
+        .page-header h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+            border-radius: 50%;
+        }
+
+        /* Система повышения - Ранги */
+        .ranks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+        
+        .rank-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 35px 30px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .rank-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        .rank-card:hover::before {
+            left: 100%;
+        }
+        
+        .rank-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .rank-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, #333333, #666666, #444444);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            animation: pulse 3s infinite;
+            border: 2px solid #999999;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rank-icon::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            animation: shine 5s infinite linear;
+        }
+        
+        .rank-title {
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .rank-points {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+        
+        .rank-cooldown {
+            color: #cccccc;
+            font-weight: 600;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--white);
+            padding-left: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .rank-card p {
+            color: var(--light);
+            line-height: 1.7;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #333333, #666666, #999999);
+            border-radius: 4px;
+            width: 0;
+            transition: width 1.5s ease-in-out;
+        }
+
+        /* Активности */
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .activity-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid var(--white);
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .activity-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .activity-item:hover::before {
+            left: 100%;
+        }
+        
+        .activity-item:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-left-color: #ffffff;
+        }
+        
+        .activity-name {
+            font-weight: 600;
+            color: var(--white);
+            flex: 1;
+            font-size: 1.1em;
+        }
+        
+        .activity-points {
+            color: var(--white);
+            font-weight: 700;
+            font-size: 1.3em;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            min-width: 100px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .activity-item:hover .activity-points {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.1);
+            border-color: #ffffff;
+        }
+
+        /* Почетные награды */
+        .honors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .honor-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .honor-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .honor-card.special {
+            border-color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .honor-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--white);
+        }
+        
+        .honor-cost {
+            font-size: 1em;
+            margin-bottom: 10px;
+            color: #cccccc;
+        }
+        
+        .honor-cost.free {
+            color: #00ff00;
+        }
+
+        /* СТИЛИ ДЛЯ СЕКЦИИ СОБЫТИЙ */
+        .service-section {
+            margin-top: 80px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .service-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .service-header h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ffffff, #cccccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .service-header p {
+            color: var(--light);
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.2em;
+        }
+
+        .service-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .service-description h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: var(--white);
+            border-left: 4px solid #ffffff;
+            padding-left: 15px;
+        }
+
+        .service-description p {
+            color: var(--light);
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .service-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .service-detail-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .service-detail-card h4 {
+            color: #ffffff;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .service-detail-card ul {
+            list-style: none;
+            color: var(--light);
+        }
+
+        .service-detail-card ul li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .service-detail-card ul li:before {
+            content: '•';
+            position: absolute;
+            left: 10px;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .dark-sidebar {
+                width: 60px;
+            }
+            
+            .dark-sidebar:hover {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 60px;
+            }
+            
+            .dark-sidebar:hover ~ .main-content {
+                margin-left: 200px;
+            }
+            
+            .hero h1 {
+                font-size: 2.5em;
+            }
+            
+            .features-grid,
+            .rules-grid,
+            .ranks-grid,
+            .activities-grid,
+            .members-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .feature-card,
+            .rank-card,
+            .rule-card {
+                padding: 30px 20px;
+            }
+            
+            .feature-icon,
+            .rank-icon,
+            .rule-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8em;
+            }
+            
+            .section-title {
+                font-size: 2em;
+            }
+
+            .service-content {
+                padding: 30px 20px;
+            }
+
+            .service-details {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .dark-sidebar {
+                width: 50px;
+            }
+            
+            .dark-sidebar:hover {
+                width: 180px;
+            }
+            
+            .main-content {
+                margin-left: 50px;
+            }
+            
+            .hero {
+                padding: 60px 0 40px;
+            }
+            
+            .hero h1 {
+                font-size: 2em;
+            }
+            
+            .member-card {
+                padding: 25px 20px;
+            }
+            
+            .activity-item {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .activity-name {
+                text-align: center;
+            }
+
+            .service-header h2 {
+                font-size: 2em;
+            }
+
+            .service-description h3 {
+                font-size: 1.5em;
+            }
+        }
+
+        /* Фиолетовые карточки */
+.member-card.purple-card {
+    background: rgba(106, 13, 173, 0.15);
+    border: 1px solid rgba(106, 13, 173, 0.3);
+}
+
+.member-card.purple-card:hover {
+    background: rgba(106, 13, 173, 0.25);
+    border-color: rgba(106, 13, 173, 0.5);
+}
+
+.member-card.purple-card .member-avatar {
+    background: linear-gradient(45deg, #4b0082, #6a0dad, #9370db);
+    border-color: #9370db;
+}
+
+.member-card.purple-card .member-rank {
+    color: #c9a0ff;
+}
+
+.member-card.purple-card .member-name {
+    background: linear-gradient(45deg, #c9a0ff, #9370db, #6a0dad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.member-card.purple-card .member-role {
+    color: #c9a0ff;
+}
+
+/* Фиолетовые vacant карточки */
+.member-card.purple-card.vacant {
+    background: rgba(106, 13, 173, 0.08);
+    border: 2px dashed rgba(147, 112, 219, 0.4);
+}
+
+.member-card.purple-card.vacant:hover {
+    background: rgba(106, 13, 173, 0.12);
+    border-color: rgba(147, 112, 219, 0.6);
+    border-style: dashed;
+}
+
+.member-card.purple-card.vacant .member-avatar {
+    background: linear-gradient(45deg, #2d0040, #4b0082, #6a0dad);
+    border-color: rgba(147, 112, 219, 0.3);
+}
+
+.member-card.purple-card.vacant .member-name {
+    color: #9370db;
+    -webkit-text-fill-color: #9370db;
+    background: none;
+}
+
+/* Анимация пульсации для фиолетовых vacant карточек */
+.member-card.purple-card.vacant .member-avatar {
+    animation: purplePulse 4s infinite;
+}
+
+@keyframes purplePulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(147, 112, 219, 0.4);
+        transform: scale(1);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(147, 112, 219, 0);
+        transform: scale(1.05);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(147, 112, 219, 0);
+        transform: scale(1);
+    }
+}
+
+/* Более яркий вариант фиолетовых карточек */
+.member-card.purple-card.vibrant {
+    background: rgba(106, 13, 173, 0.2);
+    border: 1px solid rgba(147, 112, 219, 0.5);
+    box-shadow: 0 5px 20px rgba(106, 13, 173, 0.3);
+}
+
+.member-card.purple-card.vibrant:hover {
+    background: rgba(106, 13, 173, 0.3);
+    border-color: #9370db;
+    box-shadow: 0 10px 30px rgba(106, 13, 173, 0.4);
+}
+
+.member-card.purple-card.vibrant .member-avatar {
+    background: linear-gradient(135deg, #4b0082 0%, #6a0dad 50%, #9370db 100%);
+    border-color: #c9a0ff;
+    box-shadow: 0 0 20px rgba(147, 112, 219, 0.5);
+}
+
+.member-card.purple-card.vibrant .member-avatar::after {
+    background: radial-gradient(circle, rgba(201, 160, 255, 0.4) 0%, rgba(147, 112, 219, 0) 70%);
+}
+
+.member-card.purple-card.vibrant .member-rank {
+    color: #d8bfd8;
+    font-weight: 700;
+}
+
+.member-card.purple-card.vibrant .member-name {
+    background: linear-gradient(45deg, #e6e6fa, #d8bfd8, #9370db);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 10px rgba(147, 112, 219, 0.3);
+}
+
+.member-card.purple-card.vibrant .member-role {
+    color: #dda0dd;
+    font-weight: 600;
+}
+
+/* Фиолетовая vacant с vibrant стилем */
+.member-card.purple-card.vibrant.vacant {
+    background: rgba(106, 13, 173, 0.1);
+    border: 2px dashed rgba(147, 112, 219, 0.5);
+    box-shadow: 0 5px 15px rgba(106, 13, 173, 0.2);
+}
+
+.member-card.purple-card.vibrant.vacant:hover {
+    background: rgba(106, 13, 173, 0.15);
+    border-color: rgba(201, 160, 255, 0.7);
+    box-shadow: 0 8px 25px rgba(106, 13, 173, 0.3);
+}
+
+.member-card.purple-card.vibrant.vacant .member-avatar {
+    background: linear-gradient(135deg, #2d0040 0%, #4b0082 50%, #6a0dad 100%);
+    border-color: rgba(147, 112, 219, 0.4);
+    box-shadow: 0 0 15px rgba(106, 13, 173, 0.4);
+}
+
+/* Фиолетовые навигационные элементы */
+.nav-item.purple-card {
+    background: rgba(106, 13, 173, 0.1);
+    border: 1px solid rgba(106, 13, 173, 0.2);
+}
+
+.nav-item.purple-card:hover {
+    background: rgba(106, 13, 173, 0.2);
+    border-color: rgba(106, 13, 173, 0.4);
+}
+
+.nav-item.purple-card .nav-icon {
+    color: #c9a0ff;
+}
+
+.nav-item.purple-card .nav-text {
+    color: #d8bfd8;
+}
+
+.nav-item.purple-card.active {
+    background: rgba(106, 13, 173, 0.25);
+    border-color: rgba(147, 112, 219, 0.5);
+    box-shadow: 0 5px 15px rgba(106, 13, 173, 0.2);
+}
+
+/* Фиолетовые иконки для карточек Мрака */
+.feature-card.purple-card .feature-icon {
+    background: linear-gradient(135deg, #4b0082 0%, #6a0dad 50%, #9370db 100%);
+    border-color: #c9a0ff;
+    box-shadow: 0 0 20px rgba(147, 112, 219, 0.5);
+}
+
+.feature-card.purple-card .feature-icon::after {
+    background: radial-gradient(circle, rgba(201, 160, 255, 0.4) 0%, rgba(147, 112, 219, 0) 70%);
+}
+
+.feature-card.purple-card .feature-icon i {
+    color: #e6e6fa;
+}
+
+/* Фиолетовые карточки функций */
+.feature-card.purple-card {
+    background: rgba(106, 13, 173, 0.15);
+    border: 1px solid rgba(106, 13, 173, 0.3);
+}
+
+.feature-card.purple-card:hover {
+    background: rgba(106, 13, 173, 0.25);
+    border-color: rgba(106, 13, 173, 0.5);
+}
+
+.feature-card.purple-card h3 {
+    background: linear-gradient(45deg, #e6e6fa, #d8bfd8, #9370db);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.feature-card.purple-card p {
+    color: #dda0dd;
+}
+
+.feature-card.purple-card .feature-button {
+    background: rgba(106, 13, 173, 0.2);
+    border-color: rgba(147, 112, 219, 0.4);
+    color: #e6e6fa;
+}
+
+.feature-card.purple-card .feature-button:hover {
+    background: rgba(106, 13, 173, 0.3);
+    border-color: #9370db;
+}
+
+/* Фиолетовые карточки рангов */
+.rank-card.purple-card {
+    background: rgba(106, 13, 173, 0.15);
+    border: 1px solid rgba(106, 13, 173, 0.3);
+}
+
+.rank-card.purple-card:hover {
+    background: rgba(106, 13, 173, 0.25);
+    border-color: rgba(106, 13, 173, 0.5);
+    transform: translateY(-10px);
+}
+
+.rank-card.purple-card .rank-icon {
+    background: linear-gradient(135deg, #4b0082 0%, #6a0dad 50%, #9370db 100%);
+    border-color: #c9a0ff;
+    box-shadow: 0 0 20px rgba(147, 112, 219, 0.5);
+}
+
+.rank-card.purple-card .rank-icon::after {
+    background: radial-gradient(circle, rgba(201, 160, 255, 0.4) 0%, rgba(147, 112, 219, 0) 70%);
+}
+
+.rank-card.purple-card .rank-icon i {
+    color: #e6e6fa;
+}
+
+.rank-card.purple-card .rank-title {
+    background: linear-gradient(45deg, #e6e6fa, #d8bfd8, #9370db);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.rank-card.purple-card .rank-points {
+    color: #d8bfd8;
+    text-shadow: 0 0 15px rgba(147, 112, 219, 0.4);
+}
+
+.rank-card.purple-card .rank-cooldown {
+    color: #c9a0ff;
+    border-left: 3px solid #9370db;
+}
+
+.rank-card.purple-card p {
+    color: #dda0dd;
+}
+    </style>
+</head>
+<body>
+    <!-- WebGL Canvas -->
+    <canvas id="webgl-canvas"></canvas>
+    
+    <!-- НОВАЯ БОКОВАЯ ПАНЕЛЬ НАВИГАЦИИ -->
+    <nav class="dark-sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-moon"></i>
+        </div>
+        
+        <div class="sidebar-nav">
+            <div class="nav-item active" onclick="showSection('main')">
+                <div class="nav-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="nav-text">Главная</div>
+            </div>
+            
+            <div class="nav-item" onclick="showSection('ranks')">
+                <div class="nav-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="nav-text">Шиногенкай</div>
+            </div>
+
+            <div class="nav-item purple-card" onclick="showSection('ranks2')">
+                <div class="nav-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="nav-text">Мрак</div>
+            </div>
+            
+            <div class="nav-item" onclick="showSection('rules')">
+                <div class="nav-icon">
+                    <i class="fas fa-scroll"></i>
+                </div>
+                <div class="nav-text">Регламент</div>
+            </div>
+            
+            <div class="nav-item" onclick="showSection('team')">
+                <div class="nav-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="nav-text">Состав Отрядов</div>
+            </div>
+
+            <div class="nav-item" onclick="showSection('events')">
+                <div class="nav-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="nav-text">События</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Главная страница -->
+            <div id="main" class="section active">
+                <section class="hero">
+                    <h1>ОТРЯД ШИНОГЕНКАЙ / МРАК</h1>
+                    <p>Шиногенкай - отряд занимается разведкой и уничтожением цели, чье существование мешает Прародителю.</p>
+                    <p style="color: #9370db;">Мрак - отряд который занимается грабежами, пытками, и заказными убийствами, созданием и продажей наркотиков.</p>
+
+    
+                    <div class="server-info" id="server-ip" onclick="copyServerIP()">
+                        <i class="fas fa-server"></i>
+                        <span>kasty.su:27027</span>
+                    </div>
+                </section>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>Система повышения для Шиногенкая </h3>
+                        <p>Путь от слабого демона до мастера меча. Строгая иерархия, основанная на клятве крови, дисциплине и техническом совершенстве владения катаной.</p>
+                        <div class="feature-button" onclick="showSection('ranks')">
+                            Изучить систему
+                        </div>
+                    </div>
+
+                    <div class="feature-card purple-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>Система повышения для Мрака</h3>
+                        <p>Восхождение в тени: от низшего жнеца до владыки тьмы. Система, где сила измеряется не только в бою, но и в искусстве пыток, грабежах и манипуляциях.</p>
+                        <div class="feature-button" onclick="showSection('ranks2')">
+                            Изучить систему
+                        </div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3>Регламент</h3>
+                        <p>Основные правила и принципы, которые соблюдает каждый член отряда. Дисциплина и порядок - залог успешного развития.</p>
+                        <div class="feature-button" onclick="showSection('rules')">
+                            Читать регламент
+                        </div>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>Состав Шиногенкай/Мрак</h3>
+                        <p>Демоны, следующие пути чести даже после отречения от человечности, сохранившие кодекс чести и дисциплину.</p>
+                        <div class="feature-button" onclick="showSection('team')">
+                            Узнать состав
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <h3>События</h3>
+                        <p>Погрузитесь в строгую атмосферу «Лунного собрания» или станьте свидетелем жестокой честности «Испытания лунного ринга».</p>
+                        <div class="feature-button" onclick="showSection('events')">
+                            Подробнее
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Система повышения Шиногенкая-->
+            <div id="ranks" class="section">
+                <div class="page-header">
+                    <h1>СИСТЕМА ПОВЫШЕНИЯ</h1>
+                    <p style="color: var(--light); max-width: 600px; margin: 0 auto; font-size: 1.2em;">
+                        От Weak Demon до Baka-kujira - для отряда Шиногенкая 
+                    </p>
+                </div>
+<!-- 1-2 -->
+                <div class="ranks-grid">
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-moon"></i></div>
+                        <h3 class="rank-title">Weak Demon → Oni</h3>
+                        <div class="rank-points">10 баллов</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 1 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 12.5%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Заточка катаны с помощью техник магии крови (РП: 20 действий с успешной отыгровкой try).<br> 
+        2. Прохождение обучения техник крови.<br>
+        3. Прохождение практики использования техник магии крови.<br></p>
+                    </div>
+<!-- 2-3 -->                    
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-leaf"></i></div>
+                        <h3 class="rank-title">Oni → Ronin</h3>
+                        <div class="rank-points">15 баллов</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 1 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 25%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Патруль территории - Мертвый лес (30 минут)<br>
+        2. Прохождении тренировки от Главы/Приемника отряда.<br>
+        3. Прохождение аттестации знаний клятвы крови (Онлайн тест).<br></p>
+                    </div>
+<!-- 3-4 -->                    
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-gem"></i></div>
+                        <h3 class="rank-title">Ronin → Yuri</h3>
+                        <div class="rank-points">20 баллов</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 2 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 37.5%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Патруль территории - Деревня Асакуса (30 минут)<br>
+        2. Прохождение сдерживания крови (Панкун) - Поднять себе уровень на один (Скриншот начального уровня и конечного).<br>
+        3. Поглатить 5 тел.<br>
+        4. Изготовление алхимии: Розовый химикат, голубой химикат.<br></p>
+                    </div>
+ <!-- 4-5 -->                   
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h3 class="rank-title">Yuri → Hitobashira</h3>
+                        <div class="rank-points">25 баллов</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 2 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 50%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Прохождение сдерживания крови (Панкун) - поднять себе уровень на два (Скриншот начального уровня и конечного).<br>
+        2. Сразится в самурайской дуэле с членом отряда/фракции (РП: 20 действий).<br>
+        3. Поглатить 5 тел.<br>
+        4. Изготовление алхимии: Красный химикат, жёлтый химикат.<br></p>
+                    </div>
+<!-- 5-6 -->                     
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-star"></i></div>
+                        <h3 class="rank-title">Hitobashira → Yukai</h3>
+                        <div class="rank-points">30 баллов</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 2 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 62.5%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Патруль территории - Центральная деревня (30 минут).<br>
+        2. Сразится в дуэле с истребителем (РП: Выйграть в 3-х try).<br>
+        3. Разузнать об штабе истребителей (РП: 20 действий).<br>
+        4. Изготовление алхимии: Кровавое зелье, зелёный химикат.<br></p>
+    </div>
+<!-- 6-7 -->             
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-crown"></i></div>
+                        <h3 class="rank-title">Yukai → Nei-dzidai</h3>
+                        <div class="rank-points">35 баллов</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 3 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 75%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Прохождение сдерживания крови (Панкун) - поднять себе уровень на три (Скриншот начального уровня и конечного).<br>
+        2. Поучаствовать в вылазке с отрядом/группой.<br>
+        3. Помешать истребителям захват территории (5 раз).<br>
+        4. Получить поручение от Высшей/Низшей луны.<br>
+        5. Изготовление алхимии: Фиолетовый химикат, серый химикат.<br></p>
+                    </div>
+<!-- 7-8 --> 
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-chess-queen"></i></div>
+                        <h3 class="rank-title">Nei-dzidai → Imory</h3>
+                        <div class="rank-points">40 баллов</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 3 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 87.5%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Патруль территории - Центральная локация (30 минут).<br>
+        2. Сразится в дуэле с истребителем (РП: Выйграть в 3-х try).<br>
+        3. Помешать истребителям захват территории (5 раз).<br>
+        4. Сразится в самурайской дуэле с членом отряда/фракции (РП: 20 действий).<br>
+        5. Вызвать на дуэль крови демона равного тебе по силе.<br></p>
+                    </div>
+<!-- 8-9 --> 
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-sun"></i></div>
+                        <h3 class="rank-title">Imory → Baka-kujira</h3>
+                        <div class="rank-points">45 баллов</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 3 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 100%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Пройти особый ритуал крови под наблюдением Высшей Луны или Главы Отряда (РП: 30 действий с фокусом на контроль и волю).<br>
+        2. Организовать и успешно провести вылазку отряда на территорию истребителей (РП-событие с участием не менее 3 членов отряда).<br>
+        3. Обучить одного демона ранга Ronin или ниже любой технике крови или алхимическому рецепту (подтверждение от ученика).<br>
+        4.  Победить в дуэли демона ранга Nei-dzidai или выше (РП: победить в 3-х try, либо по решению Главы/Высшей Луны).<br></p>
+                    </div>
+                    </div>
+
+
+                <div class="page-header" style="margin-top: 80px;">
+                    <h1>СИСТЕМА ПОВЫШЕНИЯ В ИЕРАРХИИ ШИНОГЕНКАЯ</h1>
+                    <p style="color: var(--light); max-width: 600px; margin: 0 auto; font-size: 1.2em;">
+                        От Lower seirai до Moon Sensei
+                    </p>
+                </div>
+
+                <div class="ranks-grid">
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-moon"></i></div>
+                        <h3 class="rank-title">Дикий демон → Демон Шиногенкай</h3>
+                        <div class="rank-points">По набору</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 2 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-sun"></i></div>
+                        <h3 class="rank-title">Демон Шиногенкай → Заместитель/Командир отряда</h3>
+                        <div class="rank-points">По обзвону/набору</div>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 7 дней</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activities-section">
+                    <h2 class="section-title">Способы получения баллов</h2>
+                    
+                    <div class="activities-grid">
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-skull"></i> Убийство истребителя</div>
+                            <div class="activity-points">2 балла</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-monument"></i> Убийство столпа</div>
+                            <div class="activity-points">5 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-flag"></i> Захват точек</div>
+                            <div class="activity-points">5 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-dumbbell"></i> Участие в МП (Тренировки и т.п.)</div>
+                            <div class="activity-points">5 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-users"></i> Обучение скитальца/демона</div>
+                            <div class="activity-points">5 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-calendar-alt"></i> Участие в Ивентах/событиях</div>
+                            <div class="activity-points">10 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-trophy"></i> Участие в ГРП</div>
+                            <div class="activity-points">15 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-chalkboard-teacher"></i> Проведение МП отряда</div>
+                            <div class="activity-points">10 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-tasks"></i> Проведение сборов (На вылазки, тренировки и т.п.)</div>
+                            <div class="activity-points">5 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-tasks"></i> Поручения от Лун (низшая)</div>
+                            <div class="activity-points">5 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-tasks"></i> Поручения от Лун (высшая)</div>
+                            <div class="activity-points">5 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-user-tie"></i> Поручения от CMD, D.CMD</div>
+                            <div class="activity-points">5 баллов</div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-name"><i class="fas fa-user-shield"></i> Поручение от Лидера отряда</div>
+                            <div class="activity-points">10 баллов</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="honors-section">
+                    <h2 class="section-title">Рекомендации - очки крови</h2>
+                    <div class="honors-grid">
+                        <div class="honor-card">
+                            <div class="honor-title">1 Степень</div>
+                            <div class="honor-cost">Позволяет пропустить один пункт в критериях</div>
+                            <div class="rank-cooldown">Выдается инструктором и выше</div>
+                            <div class="rank-cooldown"><i class="fas fa-clock"></i>Время отката на выдачу: 3 дня</div>
+                            <div class="rank-cooldown"><i class="fas fa-hourglass-half"></i>Время отката на использование: 3 дня</div>
+                        </div>
+                        
+                        <div class="honor-card">
+                            <div class="honor-title">2 Степень</div>
+                            <div class="honor-cost">Позволяет пропустить два пункта в критериях</div>
+                            <div class="rank-cooldown">Выдается Низшей луной и выше</div>
+                            <div class="rank-cooldown"><i class="fas fa-clock"></i>Время отката на выдачу: 4 дня</div>
+                            <div class="rank-cooldown"><i class="fas fa-hourglass-half"></i>Время отката на использование: 3 дня</div>
+                        </div>
+                        
+                        <div class="honor-card">
+                            <div class="honor-title">3 Степень</div>
+                            <div class="honor-cost">Позволяет пропустить три пункта в критериях</div>
+                            <div class="rank-cooldown"> Выдается Высшей луной</div>
+                            <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката на выдачу: 5 дней</div>
+                            <div class="rank-cooldown"><i class="fas fa-hourglass-half"></i> Время отката на использование: 3 дня</div>
+                        </div>
+                        
+                        <div class="honor-card special">
+                            <div class="honor-title">Кровавая печать</div>
+                            <div class="honor-cost free">Позволяет повысить ранг, пропуская все критерии</div>
+                            <div class="rank-cooldown"> Выдается Прародителем или заместителем</div>
+                            <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката на выдачу: 7 дней</div>
+                            <div class="rank-cooldown"><i class="fas fa-hourglass-half"></i> Время отката на использование: 7 дней</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<!-- Система повышения Мрака-->
+            <div id="ranks2" class="section">
+                <div class="page-header">
+                    <h1>СИСТЕМА ПОВЫШЕНИЯ</h1>
+                    <p style="color: var(--light); max-width: 600px; margin: 0 auto; font-size: 1.2em;">
+                        От Weak Demon до Baka-kujira - для отряда Мрака  
+                    </p>
+                </div>
+
+                <div class="ranks-grid">
+<!-- 2-3 -->                    
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-skull-crossbones"></i></div>
+                        <h3 class="rank-title">Oni → Ronin</h3>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 1 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 25%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1.Принести две катаны истребителя.<br> 
+        2.Заставить низшую луну Мрака провести обряд получения катаны (рп моменты).<br>
+        3.Как будут сделаны все пункты - попроси крови у любой луны Мрака.<br></p>
+                    </div>
+<!-- 3-4 -->                    
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-skull-crossbones"></i></div>
+                        <h3 class="rank-title">Ronin → Yuri</h3>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 2 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 37.5%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1.Попросить у низшей луны Мрака провести тебе тренировку.<br>
+        2.Выполни одно задание у любой высшей луны не из Мрака.<br>
+        3.Раздобудь 100.000 йен и отдай их высшей луне Мрака (по рп собирать деньги).<br>
+        4.Как будут сделаны все пункты - попроси крови у любой луны Мрака<br></p>
+                    </div>
+ <!-- 4-5 -->                   
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-skull-crossbones"></i></div>
+                        <h3 class="rank-title">Yuri → Hitobashira</h3>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 2 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 50%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. 1.Брось вызов любой луне Мрака и покажи, на что ты способен (снести хотя бы 50% хп).<br>
+        2. Выполни задание от одной из шести высших лун.<br>
+        3. Попроси у Господина хотя бы капельку крови, чтобы получить возможность использовать катану в сражениях.<br>
+        4. Научись материализовать свою катану из плоти (15 рп действий).<br>
+        5. Как будут сделаны все пункты - попроси крови у любой луны Мрака.<br></p>
+                    </div>
+<!-- 5-6 -->                     
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-skull-crossbones"></i></div>
+                        <h3 class="rank-title">Hitobashira → Yukai</h3>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 2 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 62.5%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Отряду Шиногенкая требуется помощь. Попроси у любого члена отряда Шиногенкай задание и выполни его.<br>
+        2. Тебе нужно научиться допрашивать людей. Похить истребителя и добейся того, чтобы он тебе рассказал ценную информацию.<br>
+        3. Твой клинок до сих пор слаб. Убей пять истребителей, чтобы клинок стал острее.<br>
+        4. Как будут сделаны все пункты - попроси крови у любой луны Мрака.<br></p>
+    </div>
+<!-- 6-7 -->             
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-skull-crossbones"></i></div>
+                        <h3 class="rank-title">Yukai → Nei-dzidai</h3>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 3 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 75%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Используй полученные навыки по пыткат Истребителей и получи больше ценной информации об их структуре.<br>
+        2. Битвы не терпят слабых. Отточи все способности магии крови до "идеала" (5 рп действий на каждую способность).<br>
+        3. Выполни задание от любой луны Атомика.<br>
+        4. Не забывай, что твой клинок становится острее после каждого убийства. Отсеки голову пятерым истребителям.<br>
+        5. Как будут сделаны все пункты - попроси крови у любой луны Мрака.<br></p>
+                    </div>
+<!-- 7-8 --> 
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-skull-crossbones"></i></div>
+                        <h3 class="rank-title">Nei-dzidai → Imory</h3>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 3 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 87.5%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Сразись с любой луной Мрака, чтобы показать результаты своих трудов и получу похвалу (снести хотя бы 50% хп).<br>
+        2. Принеси десять голов истребителей высшей луне Мрака.<br>
+        3. Не забывай, что твой клинок становится острее после каждого убийства. Отсеки голову десятерым истребителям.<br>
+        4. Как будут сделаны все пункты - попроси крови у любой луны Мрака.<br></p>
+                    </div>
+<!-- 8-9 --> 
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-skull-crossbones"></i></div>
+                        <h3 class="rank-title">Imory → Baka-kujira</h3>
+                        <div class="rank-cooldown"><i class="fas fa-clock"></i> Время отката 3 дня</div>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: 100%"></div>
+                        </div>
+                        <p><strong style="font-size: 1.15em">Основные критерии для повышения:</strong> <br>
+        1. Отследи любого столпа, а после постарайся убить его (рп файт, где ты должен оставить хотя бы 50% от хп столпа).<br>
+        2. Сразись с любой луной Мрака и нанеси серьезные повреждения (убить в механе).<br>
+        3. Убей три отряда истребителей (3+ убийства с одного файта).<br>
+        4. Для получения одобрения на получение силы, докажи высшей луне Мрака свою полезность (выполнить задание).
+        5. Как будут сделаны все пункты - попроси крови у любой луны Мрака.<br></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Регламент -->
+            <div id="rules" class="section">
+                <div class="page-header">
+                    <h1>РЕГЛАМЕНТ</h1>
+                    <p style="color: var(--light); max-width: 600px; margin: 0 auto; font-size: 1.2em;">
+                        Документ, описывающий правила и порядок выполнения определенных действий или процессов в отряде Полумесяцев.
+                    </p>
+                </div>
+
+                <div class="rules-grid">
+                    <div class="rule-card">
+                        <div class="rule-icon"><i class="fas fa-book"></i></div>
+                        <h3 class="rule-title">Определение регламента</h3>
+                        <ul class="rule-list">
+                            <li>Это документ, описывающий правила и порядок выполнения определенных действий или процессов. Он устанавливает стандарты, определяет последовательность шагов, назначает ответственных лиц и может включать временные рамки для каждой стадии.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="rule-card">
+                        <div class="rule-icon"><i class="fas fa-gavel"></i></div>
+                        <h3 class="rule-title">Цель регламента</h3>
+                        <ul class="rule-list">
+                            <li>Он координирует деятельность карательного отряда, в нем описаны инструкции для мечников которые они должны соблюдать и выполнять.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="rule-card">
+                        <div class="rule-icon"><i class="fas fa-clipboard-list"></i></div>
+                        <h3 class="rule-title">Описание регламента</h3>
+                        <ul class="rule-list">
+                            <li>В нём имеется информация об квоте и рангов, множество полезной информации которая находится исключительно в нём.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="page-header" style="margin-top: 80px;">
+                    <h2 class="category-title">Онлайн мечников</h2>
+                </div>
+<!-- Онлайн Шиногенкай -->            
+                <div class="ranks-grid" style="margin-top: 40px;">
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-clock"></i></div>
+                        <h3 class="rank-title">Старший состав</h3>
+                        <div class="rank-points">220 минут в неделю</div>
+                        <div class="rank-cooldown"><i class="fas fa-user"></i> Командир и заместитель командира отряда</div>
+                        <p>Помимо выполнения недельной квоты, обязаны оказывать активную помощь в ведении отряда и работе с личным составом.</p>
+                    </div>
+                    
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-clock"></i></div>
+                        <h3 class="rank-title">Основной Состав</h3>
+                        <div class="rank-points">180 минут в неделю</div>
+                        <div class="rank-cooldown"><i class="fas fa-user"></i> Демон шиногенкай</div>
+                        <p>Вновь прибывшие члены отряда, проходящие обучение и адаптацию.</p>
+                    </div>
+                </div>
+<!-- Онлайн Мрак -->  
+<div class="ranks-grid" style="margin-top: 40px;">
+    <div class="rank-card purple-card">
+        <div class="rank-icon"><i class="fas fa-clock"></i></div>
+        <h3 class="rank-title">Старший состав</h3>
+        <div class="rank-points">90 минут в три дня</div>
+        <div class="rank-cooldown"><i class="fas fa-user"></i> Командир и заместитель командира отряда</div>
+        <p>Обязаны поддерживать боеготовность отряда, проводить тренировки и координировать операции в Тёмных просторах.</p>
+    </div>
+    
+    <div class="rank-card purple-card">
+        <div class="rank-icon"><i class="fas fa-clock"></i></div>
+        <h3 class="rank-title">Основной Состав</h3>
+        <div class="rank-points">60 минут в три дня</div>
+        <div class="rank-cooldown"><i class="fas fa-user"></i> Жнец мрака</div>
+        <p>Бойцы, освоившие основы работы с теневыми энергиями и участвующие в патрулировании ключевых аномальных зон.</p>
+    </div>
+</div>
+
+                <div class="page-header" style="margin-top: 80px;">
+                    <h2 class="category-title">Система отпусков</h2>
+                </div>
+                
+                <div class="ranks-grid" style="margin-top: 40px;">
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <h3 class="rank-title">Общие правила</h3>
+                        <div class="rank-points">10 дней</div>
+                        <div class="rank-cooldown">
+                            <i class="fas fa-exclamation-circle"></i> Отпускные дни не переносятся на следующий месяц и сгорают по его окончании.
+                        </div>
+                        <p>Каждый член отряда имеет право на 10 дней отпуска в месяц. Эти дни могут быть использованы для различных целей</p>
+                        <div style="margin-top: 20px; margin-bottom: 20px;"></div>
+                        <ul class="rule-list">
+                            <li>Отсутствие на обязательных мероприятиях</li>
+                            <li>Доступ к закрытым событиям</li>
+                            <li>Планирование отдыха</li>
+                            <li>Решение личных вопросов</li>
+                        </ul>
+                    </div>
+
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-ban"></i></div>
+                        <h3 class="rank-title">Отсутствие на мероприятиях</h3>
+                        <div class="rank-points">1 день</div>
+                        <div class="rank-cooldown">
+                            <i class="fas fa-exclamation-circle"></i> Несогласованное отсутствие может привести к дисциплинарным взысканиям.
+                        </div>
+                        <p>Если вы не можете присутствовать на обязательном мероприятии, необходимо заранее оформить отпуск на этот день.</p>
+                        <div style="margin-top: 20px; margin-bottom: 20px;"></div>
+                        <ul class="rule-list">
+                            <li>Требуется уважительная причина для отсутствия</li>
+                            <li>Заявка подается не менее чем за 24 часа до мероприятия</li>
+                            <li>Согласование с непосредственным руководством</li>
+                        </ul>
+                    </div>
+
+                    <div class="rank-card">
+                        <div class="rank-icon"><i class="fas fa-calendar-check"></i></div>
+                        <h3 class="rank-title">Планирование отдыха</h3>
+                        <div class="rank-points">до 7 дней</div>
+                        <div class="rank-cooldown">
+                            <i class="fas fa-exclamation-circle"></i> В периоды повышенной активности отряда отпуск может быть ограничен.
+                        </div>
+                        <p>Вы можете использовать отпускные дни для организации продолжительного отдыха.</p>
+                        <div style="margin-top: 20px; margin-bottom: 20px;"></div>
+                        <ul class="rule-list">
+                            <li>Возможность взять отпуск продолжительностью до недели</li>
+                            <li>Заявка подается не менее чем за 24 часа до начала отпуска</li>
+                            <li>Согласование с руководством отряда</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Состав -->
+            <div id="team" class="section">
+                <div class="page-header">
+                    <h1>СОСТАВ ОТРЯДА ШИНОГЕНКАЙ-МРАКА</h1>
+                    <p style="color: var(--light); max-width: 600px; margin: 0 auto; font-size: 1.2em;">
+                        Иерархическая структура отряда, включающая командиров, офицеров и бойцов
+                    </p>
+                </div>
+
+                <!-- Структура команды -->
+                <div class="team-structure">
+                    <!-- Командный состав Мечников -->
+                    <div class="team-category">
+                        <h2 class="category-title">Командный состав Шиногенкай-Мрака</h2>
+                        <div class="members-grid">
+                            <div class="member-card">
+                                <div class="member-avatar"><i class="fas fa-moon"></i></div>
+                                <div class="member-rank">1-я Высшая Луна</div>
+                                <div class="member-name">Kokushibo</div>
+                                <div class="member-role">Глава отряда<br>Высшее руководство</div>
+                            </div>
+                            
+                            <div class="member-card vacant">
+                                <div class="member-avatar"><i class="fas fa-bolt"></i></div>
+                                <div class="member-rank">Приемник Кокушибо</div>
+                                <div class="member-name">Kaigaku</div>
+                                <div class="member-role">Заместитель главы отряда<br>Высшее руководство</div>
+                            </div> 
+
+                            <div class="member-card purple-card">
+                                <div class="member-avatar"><i class="fas fa-tornado"></i></div>
+                                <div class="member-rank">Величайший демон мрака</div>
+                                <div class="member-name">Yae Danteshi</div>
+                                <div class="member-role">Заместитель главы отряда<br>Руководство отряда Мрака</div>
+                            </div>  
+                        </div>
+                    </div>
+
+                    <!-- Старший состав -->
+                    <div class="team-category">
+                        <h2 class="category-title">Старший состав Шиногенкай-Мрака</h2>
+                        <div class="members-grid">
+                            <div class="member-card vacant">
+                                <div class="member-avatar"><i class="fas fa-moon"></i></div>
+                                <div class="member-rank">Командир отряда - Шиногенкай</div>
+                                <div class="member-name">[Вакантно]</div>
+                                <div class="member-role">Свободная позиция</div>
+                            </div>
+                            
+                            <div class="member-card vacant">
+                                <div class="member-avatar"><i class="fas fa-moon"></i></div>
+                                <div class="member-rank">Заместитель командира - Шиногенкай</div>
+                                <div class="member-name">[Вакантно]</div>
+                                <div class="member-role">Свободная позиция</div>
+                            </div>
+
+                            <div class="member-card purple-card">
+                                <div class="member-avatar">
+                                    <i class="fas fa-skull"></i>
+                                     <i class="fas fa-tint blood-tear"></i></div>
+                                <div class="member-rank">Командир отряда - Нищая луна мрака</div>
+                                <div class="member-name">Глебискус Ямато</div>
+                                <div class="member-role">Lower Moon[10]</div>
+                            </div>
+                            
+                            <div class="member-card purple-card vacant">
+                                <div class="member-avatar"><i class="fas fa-skull"></i></div>
+                                <div class="member-rank">Заместитель командира - Мрака</div>
+                                <div class="member-name">[Вакантно]</div>
+                                <div class="member-role">Свободная позиция</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Основной состав -->
+                    <div class="team-category">
+                        <h2 class="category-title">Основной состав Шиногенкай-Мрака</h2>
+                        <div class="members-grid">
+                            <div class="member-card">
+                                <div class="member-avatar"><i class="fas fa-user"></i></div>
+                                <div class="member-rank">Демон шиногенкай</div>
+                                <div class="member-name">Colombina Danteshi</div>
+                                <div class="member-role">Ronin[3]</div>
+                            </div>
+                            
+                            <div class="member-card">
+                                <div class="member-avatar"><i class="fas fa-user"></i></div>
+                                <div class="member-rank">Демон шиногенкай</div>
+                                <div class="member-name">Akio Akihiko</div>
+                                <div class="member-role">Weak demon[1]</div>
+                            </div>
+
+                            <div class="member-card">
+                                <div class="member-avatar"><i class="fas fa-user"></i></div>
+                                <div class="member-rank">Демон шиногенкай</div>
+                                <div class="member-name">Kemi Totogu</div>
+                                <div class="member-role">Yuri[4]</div>
+                            </div>
+
+                            <div class="member-card">
+                                <div class="member-avatar"><i class="fas fa-user"></i></div>
+                                <div class="member-rank">Демон шиногенкай</div>
+                                <div class="member-name">Kou Jin</div>
+                                <div class="member-role">Weak demon[1]</div>
+                            </div>
+                            
+                            <div class="member-card">
+                                <div class="member-avatar"><i class="fas fa-user"></i></div>
+                                <div class="member-rank">Демон шиногенкай</div>
+                                <div class="member-name">Minato Ishikawa</div>
+                                <div class="member-role">Weak demon[1]</div>
+                            </div>
+
+
+                            <div class="member-card purple-card">
+                                <div class="member-avatar"><i class="fas fa-user"></i></div>
+                                <div class="member-rank">Низший жнец мрака</div>
+                                <div class="member-name">Макиро Кириёши</div>
+                                <div class="member-role">Oni[2]</div>
+                            </div>
+
+                            <div class="member-card purple-card vacant">
+                                <div class="member-avatar"><i class="fas fa-user"></i></div>
+                                <div class="member-rank">Низший жнец мрака</div>
+                                <div class="member-name">[Вакантно]</div>
+                                <div class="member-role">Свободная позиция</div>
+                            </div>
+
+                            <div class="member-card purple-card vacant">
+                                <div class="member-avatar"><i class="fas fa-user"></i></div>
+                                <div class="member-rank">Низший жнец мрака</div>
+                                <div class="member-name">[Вакантно]</div>
+                                <div class="member-role">Свободная позиция</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- СОБЫТИЯ (Перенесено из Полумесяц.txt) -->
+            <div id="events" class="section">
+                <div class="page-header">
+                    <h1>СОБЫТИЯ</h1>
+                    <p style="color: var(--light); max-width: 600px; margin: 0 auto; font-size: 1.2em;">
+                        Перечень событий для состава шиногенкай и мрака
+                    </p>
+                </div>
+                
+                <div class="features-grid" style="margin-top: 40px;">
+                    <div class="feature-card" onclick="scrollToService('lunar-gathering')">
+                        <div class="feature-icon"><i class="fas fa-moon"></i></div>
+                        <h3>Лунное собрание</h3>
+                        <p>Погрузитесь в строгую атмосферу «Лунного собрания», где лунные воины признаются в своих «грехах ночи».</p>
+                        <div class="feature-button">
+                            Подробнее
+                        </div>
+                    </div>
+                    
+                    <div class="feature-card" onclick="scrollToService('moon-ring-trial')">
+                        <div class="feature-icon"><i class="fas fa-fist-raised"></i></div>
+                        <h3>Испытание лунного ринга</h3>
+                        <p>Станьте свидетелем жестокой честности «Испытания лунного ринга», где определяется истинный путь силы.</p>
+                        <div class="feature-button">
+                            Подробнее
+                        </div>
+                    </div>
+                    
+                    <div class="feature-card" onclick="scrollToService('blood-hunt')">
+                        <div class="feature-icon"><i class="fas fa-skull"></i></div>
+                        <h3>Кровавая охота</h3>
+                        <p>Примите участие в сезонной «Кровавой охоте» - испытании на выживание в темных лесах.</p>
+                        <div class="feature-button">
+                            Подробнее
+                        </div>
+                    </div>
+                </div>
+
+                <div id="lunar-gathering" class="service-section">
+                    <div class="service-header">
+                        <h2>Лунное собрание</h2>
+                        <p style="color: var(--light); max-width: 800px; margin: 0 auto;">
+                            Тайный ритуал, где воины признаются в своих грехах ночи.
+                        </p>
+                    </div>
+                    
+                    <div class="service-content">
+                        <div class="service-description">
+                            <h3>Описание события</h3>
+                            <p>Лунное собрание - это закрытый ритуал, проводимый под покровом темноты в ночь полнолуния. Во время этого события члены отряда собираются в святилище и по очереди признаются в своих «грехах ночи» - ошибках, провалах и неудачах, совершенных за прошедший цикл луны.</p>
+                            
+                            <div class="service-details">
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-calendar"></i> Расписание</h4>
+                                    <p>Проводится по усмотрению высшей луны. Начало в 18:00</p>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-users"></i> Участники</h4>
+                                    <p>Только члены отряда Шиногенкая и Мрака</p>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-award"></i> Награды</h4>
+                                    <p>15 баллов к повышению, очищение от грехов</p>
+                                </div>
+                            </div>
+                            
+                            <div class="service-details">
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-exclamation-circle"></i> Правила</h4>
+                                    <ul class="rule-list">
+                                        <li>Обязательное присутствие всех членов отряда</li>
+                                        <li>Запрещено лгать или умалчивать грехи</li>
+                                        <li>Строгое соблюдение иерархии</li>
+                                        <li>Конфиденциальность обсуждаемого</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-tasks"></i> Процедура</h4>
+                                    <ul class="rule-list">
+                                        <li>Открытие ритуала главой отряда</li>
+                                        <li>Поочередные признания по старшинству</li>
+                                        <li>Обсуждение и оценка грехов</li>
+                                        <li>Принятие мер для исправления</li>
+                                        <li>Закрытие ритуала</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="moon-ring-trial" class="service-section">
+                    <div class="service-header">
+                        <h2>Испытание лунного ринга</h2>
+                        <p style="color: var(--light); max-width: 800px; margin: 0 auto;">
+                            Боевое испытание, определяющее истинный путь силы и чести
+                        </p>
+                    </div>
+                    
+                    <div class="service-content">
+                        <div class="service-description">
+                            <h3>Описание события</h3>
+                            <p>Испытание лунного ринга - это боевой поединок под открытым небом, где воины доказывают свою силу и преданность пути мечника. Ритуал проводится на каменной арене, освещенной лишь светом луны. Победитель получает право на особые привилегии в отряде.</p>
+                            
+                            <div class="service-details">
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-calendar"></i> Расписание</h4>
+                                    <p>None</p>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-users"></i> Участники</h4>
+                                    <p>Добровольцы из отрядов Raiden/Shinogenkai/Reapers</p>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-award"></i> Награды</h4>
+                                    <p>None</p>
+                                </div>
+                            </div>
+                            
+                            <div class="service-details">
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-exclamation-circle"></i> Правила поединка</h4>
+                                    <ul class="rule-list">
+                                        <li>Без смертельных ударов</li>
+                                        <li>Использование только холодного оружия</li>
+                                        <li>Запрещены подлые приемы и магия</li>
+                                        <li>Поединок до потери сознания или сдачи</li>
+                                        <li>Судьи - старшие члены отряда</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-tasks"></i> Этапы испытания</h4>
+                                    <ul class="rule-list">
+                                        <li>Регистрация участников</li>
+                                        <li>Жеребьевка и формирование пар</li>
+                                        <li>Предварительные бои</li>
+                                        <li>Полуфиналы и финал</li>
+                                        <li>Награждение победителя</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="blood-hunt" class="service-section">
+                    <div class="service-header">
+                        <h2>Кровавая охота</h2>
+                        <p style="color: var(--light); max-width: 800px; margin: 0 auto;">
+                            Сезонное испытание на выживание в темных лесах с реальной опасностью
+                        </p>
+                    </div>
+                    
+                    <div class="service-content">
+                        <div class="service-description">
+                            <h3>Описание события</h3>
+                            <p>Кровавая охота - экстремальное испытание, проводимое раз в сезон в глубинах запретного леса. Участники становятся одновременно охотниками и добычей. Цель - выжить 72 часа в условиях постоянной опасности, собрать наибольшее количество трофеев и добраться до точки эвакуации.</p>
+                            
+                            <div class="service-details">
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-calendar"></i> Расписание</h4>
+                                    <p>Сезонное событие (1 раз в неделю)</p>
+                                    <p>Продолжительность 72 часа</p>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-users"></i> Участники</h4>
+                                    <p>Группы по 3-5 человек (смешанные команды)</p>
+                                    <p>Минимальный ранг Keykon</p>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-award"></i> Награды</h4>
+                                    <p>Специальная медаль - Победитель охоты от 1 до 3 степени</p>
+                                    <p>Для победившей команды +15 баллов каждому</p>
+                                </div>
+                            </div>
+                            
+                            <div class="service-details">
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-exclamation-circle"></i> Правила охоты</h4>
+                                    <ul class="rule-list">
+                                        <li>Разрешено любое оружие</li>
+                                        <li>Сигнал бедствия - автоматический выход</li>
+                                        <li>Медицинская помощь на точках контроля</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-map"></i> Зона охоты</h4>
+                                    <ul class="rule-list">
+                                        <li>Запретный лес (Ивент карта)</li>
+                                        <li>3 уровня опасности</li>
+                                        <li>5 точек контроля с припасами</li>
+                                        <li>2 точки эвакуации</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="service-details">
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-skull-crossbones"></i> Опасности</h4>
+                                    <ul class="rule-list">
+                                        <li>Ловушки предыдущих охот</li>
+                                        <li>Враждебная флора и фауна</li>
+                                        <li>Погодные условия</li>
+                                        <li>Другие команды участников</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="service-detail-card">
+                                    <h4><i class="fas fa-trophy"></i> Критерии победы</h4>
+                                    <ul class="rule-list">
+                                        <li>Количество собранных трофеев</li>
+                                        <li>Время достижения точки эвакуации</li>
+                                        <li>Количество нейтрализованных угроз</li>
+                                        <li>Состояние команды по прибытии</li>
+                                        <li>Выполненные дополнительные задания</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2026 Отряд Шиногенкай / Мрак | kasty.su:27027</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Сила • Тайна • Дисциплина</p>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Скрываем все секции
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Показываем выбранную секцию
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.style.display = 'block';
+                targetSection.classList.add('active');
+                
+                // Плавная прокрутка к верху
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                // Анимация прогресс-баров для раздела с рангами
+                if (sectionId === 'ranks') {
+                    setTimeout(animateProgressBars, 300);
+                }
+            }
+            
+            // Обновляем активную ссылку в навигации
+            document.querySelectorAll('.nav-item').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Находим соответствующую ссылку и делаем ее активной
+            const activeLink = document.querySelector(`.nav-item[onclick="showSection('${sectionId}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+
+        // Функция копирования IP-адреса сервера
+        function copyServerIP() {
+            const serverIP = 's5.yufu.su:27017';
+            const serverElement = document.getElementById('server-ip');
+            
+            // Используем современный API для копирования в буфер обмена
+            navigator.clipboard.writeText(serverIP).then(() => {
+                // Показываем визуальное подтверждение
+                serverElement.classList.add('copied');
+                
+                // Возвращаем исходный вид через 2 секунды
+                setTimeout(() => {
+                    serverElement.classList.remove('copied');
+                }, 2000);
+                
+                // Дополнительное подтверждение в консоли
+                console.log('IP-адрес сервера скопирован: ' + serverIP);
+            }).catch(err => {
+                // Fallback для старых браузеров
+                console.error('Ошибка при копировании: ', err);
+                
+                // Альтернативный метод копирования
+                const textArea = document.createElement('textarea');
+                textArea.value = serverIP;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                // Показываем визуальное подтверждение даже при fallback
+                serverElement.classList.add('copied');
+                setTimeout(() => {
+                    serverElement.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Анимация прогресс-баров
+        function animateProgressBars() {
+            const progressBars = document.querySelectorAll('.progress-bar');
+            
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 100);
+            });
+        }
+
+        // Функция для прокрутки к конкретному событию
+        function scrollToService(serviceId) {
+            if (!document.getElementById('events').classList.contains('active')) {
+                showSection('events');
+            }
+            
+            setTimeout(() => {
+                const element = document.getElementById(serviceId);
+                if (element) {
+                    element.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    
+                    // Добавляем подсветку на секунду
+                    element.style.transition = 'all 0.5s ease';
+                    element.style.boxShadow = '0 0 30px rgba(255, 255, 255, 0.3)';
+                    
+                    setTimeout(() => {
+                        element.style.boxShadow = 'none';
+                    }, 1500);
+                }
+            }, 300);
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Показываем главную страницу по умолчанию
+            showSection('main');
+            
+            // Анимация появления элементов при скролле
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            // Наблюдаем за всеми анимируемыми элементами
+            document.querySelectorAll('.feature-card, .member-card, .rule-card, .rank-card, .activity-item, .honor-card, .service-content').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+        });
+
+        // WebGL Background Script - ЧЕРНО-БЕЛЫЕ ЧАСТИЦЫ
+        class WebGLBackground {
+            constructor() {
+                this.canvas = document.getElementById('webgl-canvas');
+                this.gl = this.canvas.getContext('webgl');
+                this.particles = [];
+                this.mouse = { x: 0, y: 0 };
+                this.time = 0;
+                
+                if (!this.gl) {
+                    console.error('WebGL not supported');
+                    return;
+                }
+                
+                this.init();
+                this.animate();
+                
+                document.addEventListener('mousemove', (e) => {
+                    this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                    this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                });
+            }
+
+            init() {
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.createShaders();
+                this.createBuffers();
+                this.createParticles();
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+                this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+            }
+
+            createShaders() {
+                const vsSource = `
+                    attribute vec2 aPosition;
+                    attribute float aSize;
+                    attribute vec3 aColor;
+                    attribute float aAlpha;
+                    
+                    uniform float uTime;
+                    uniform vec2 uMouse;
+                    uniform vec2 uResolution;
+                    
+                    varying vec3 vColor;
+                    varying float vAlpha;
+                    
+                    void main() {
+                        float moveX = sin(uTime * 0.5 + aPosition.x) * 0.2;
+                        float moveY = cos(uTime * 0.3 + aPosition.y) * 0.2;
+                        
+                        float mouseDist = distance(aPosition, uMouse);
+                        float mouseInfluence = 0.3 * (1.0 - smoothstep(0.0, 0.5, mouseDist));
+                        
+                        vec2 position = aPosition + vec2(moveX, moveY) + uMouse * mouseInfluence;
+                        
+                        vec2 normalized = position / uResolution * 2.0 - 1.0;
+                        gl_Position = vec4(normalized.x, normalized.y, 0.0, 1.0);
+                        
+                        float pulse = sin(uTime * 2.0 + aPosition.x + aPosition.y) * 0.3 + 0.7;
+                        gl_PointSize = aSize * pulse;
+                        
+                        vColor = aColor;
+                        vAlpha = aAlpha * pulse;
+                    }
+                `;
+
+                const fsSource = `
+                    precision mediump float;
+                    
+                    varying vec3 vColor;
+                    varying float vAlpha;
+                    
+                    void main() {
+                        float dist = length(gl_PointCoord - vec2(0.5));
+                        if (dist > 0.5) {
+                            discard;
+                        }
+                        
+                        // Создаем эффект свечения
+                        float glow = 1.0 - smoothstep(0.3, 0.5, dist);
+                        float alpha = vAlpha * glow * glow;
+                        
+                        // Белый цвет для частиц
+                        vec3 glowColor = vColor * 1.5;
+                        
+                        gl_FragColor = vec4(glowColor, alpha);
+                    }
+                `;
+
+                const vertexShader = this.compileShader(this.gl.VERTEX_SHADER, vsSource);
+                const fragmentShader = this.compileShader(this.gl.FRAGMENT_SHADER, fsSource);
+                
+                this.program = this.gl.createProgram();
+                this.gl.attachShader(this.program, vertexShader);
+                this.gl.attachShader(this.program, fragmentShader);
+                this.gl.linkProgram(this.program);
+                
+                if (!this.gl.getProgramParameter(this.program, this.gl.LINK_STATUS)) {
+                    console.error('Unable to initialize the shader program: ' + this.gl.getProgramInfoLog(this.program));
+                }
+                
+                this.gl.useProgram(this.program);
+                
+                this.aPosition = this.gl.getAttribLocation(this.program, 'aPosition');
+                this.aSize = this.gl.getAttribLocation(this.program, 'aSize');
+                this.aColor = this.gl.getAttribLocation(this.program, 'aColor');
+                this.aAlpha = this.gl.getAttribLocation(this.program, 'aAlpha');
+                
+                this.uTime = this.gl.getUniformLocation(this.program, 'uTime');
+                this.uMouse = this.gl.getUniformLocation(this.program, 'uMouse');
+                this.uResolution = this.gl.getUniformLocation(this.program, 'uResolution');
+            }
+
+            compileShader(type, source) {
+                const shader = this.gl.createShader(type);
+                this.gl.shaderSource(shader, source);
+                this.gl.compileShader(shader);
+                
+                if (!this.gl.getShaderParameter(shader, this.gl.COMPILE_STATUS)) {
+                    console.error('An error occurred compiling the shaders: ' + this.gl.getShaderInfoLog(shader));
+                    this.gl.deleteShader(shader);
+                    return null;
+                }
+                
+                return shader;
+            }
+
+            createBuffers() {
+                this.positionBuffer = this.gl.createBuffer();
+                this.sizeBuffer = this.gl.createBuffer();
+                this.colorBuffer = this.gl.createBuffer();
+                this.alphaBuffer = this.gl.createBuffer();
+            }
+
+            createParticles() {
+                const particleCount = 500;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    // ЧЕРНО-БЕЛЫЕ ЦВЕТА
+                    const grayColors = [
+                        [0.8, 0.8, 0.8],   // Белый
+                        [0.6, 0.6, 0.6],   // Светло-серый
+                        [0.4, 0.4, 0.4],   // Серый
+                        [0.2, 0.2, 0.2],   // Темно-серый
+                        [1.0, 1.0, 1.0]    // Чисто белый
+                    ];
+                    
+                    const colorIndex = Math.floor(Math.random() * grayColors.length);
+                    const color = grayColors[colorIndex];
+                    
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * 4 + 1.5,
+                        color: color,
+                        alpha: Math.random() * 0.4 + 0.2,
+                        speedX: (Math.random() - 0.5) * 0.4,
+                        speedY: (Math.random() - 0.5) * 0.4,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotationSpeed: (Math.random() - 0.5) * 0.02
+                    });
+                }
+            }
+
+            updateParticles() {
+                this.particles.forEach(particle => {
+                    particle.x += particle.speedX;
+                    particle.y += particle.speedY;
+                    particle.rotation += particle.rotationSpeed;
+                    
+                    // Плавное движение по волне
+                    particle.x += Math.sin(this.time * 0.5 + particle.y * 0.01) * 0.3;
+                    particle.y += Math.cos(this.time * 0.3 + particle.x * 0.01) * 0.3;
+                    
+                    // Возврат частиц с другой стороны
+                    if (particle.x < -50) particle.x = this.canvas.width + 50;
+                    if (particle.x > this.canvas.width + 50) particle.x = -50;
+                    if (particle.y < -50) particle.y = this.canvas.height + 50;
+                    if (particle.y > this.canvas.height + 50) particle.y = -50;
+                });
+            }
+
+            render() {
+                this.gl.clearColor(0.0, 0.0, 0.0, 0.0);
+                this.gl.clear(this.gl.COLOR_BUFFER_BIT);
+                
+                this.gl.uniform1f(this.uTime, this.time);
+                this.gl.uniform2f(this.uMouse, this.mouse.x, this.mouse.y);
+                this.gl.uniform2f(this.uResolution, this.canvas.width, this.canvas.height);
+                
+                const positions = [];
+                const sizes = [];
+                const colors = [];
+                const alphas = [];
+                
+                this.particles.forEach(particle => {
+                    positions.push(particle.x, particle.y);
+                    sizes.push(particle.size);
+                    colors.push(...particle.color);
+                    alphas.push(particle.alpha);
+                });
+                
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.positionBuffer);
+                this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(positions), this.gl.STATIC_DRAW);
+                this.gl.enableVertexAttribArray(this.aPosition);
+                this.gl.vertexAttribPointer(this.aPosition, 2, this.gl.FLOAT, false, 0, 0);
+                
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.sizeBuffer);
+                this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(sizes), this.gl.STATIC_DRAW);
+                this.gl.enableVertexAttribArray(this.aSize);
+                this.gl.vertexAttribPointer(this.aSize, 1, this.gl.FLOAT, false, 0, 0);
+                
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.colorBuffer);
+                this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(colors), this.gl.STATIC_DRAW);
+                this.gl.enableVertexAttribArray(this.aColor);
+                this.gl.vertexAttribPointer(this.aColor, 3, this.gl.FLOAT, false, 0, 0);
+                
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.alphaBuffer);
+                this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(alphas), this.gl.STATIC_DRAW);
+                this.gl.enableVertexAttribArray(this.aAlpha);
+                this.gl.vertexAttribPointer(this.aAlpha, 1, this.gl.FLOAT, false, 0, 0);
+                
+                this.gl.drawArrays(this.gl.POINTS, 0, this.particles.length);
+            }
+
+            animate() {
+                this.time += 0.01;
+                this.updateParticles();
+                this.render();
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        window.addEventListener('load', () => {
+            new WebGLBackground();
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
